@@ -1,0 +1,19 @@
+CREATE TABLE Customer (
+    id CHAR(36) PRIMARY KEY,
+    firstName VARCHAR(100),
+    lastName VARCHAR(100),
+    gender VARCHAR(1),
+    birthDate DATE
+);
+
+CREATE TABLE Reading (
+    id CHAR(36) PRIMARY KEY,
+    comment TEXT,
+    dateOfReading DATE,
+    meterCount DOUBLE,
+    meterId VARCHAR(50),
+    substitute BOOLEAN,
+    kindOfMeter VARCHAR(20),
+    customerId CHAR(36),
+    FOREIGN KEY (customerId) REFERENCES Customer(id) ON DELETE SET NULL
+);
