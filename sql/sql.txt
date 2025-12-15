@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS customer (
+    id INT PRIMARY KEY,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
+    birth_date DATE,
+    gender VARCHAR(1) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS reading (
+    id CHAR(36) PRIMARY KEY,
+    comment VARCHAR(255),
+    date_of_reading DATE NOT NULL,
+    meter_count DOUBLE NOT NULL,
+    meter_id VARCHAR(100) NOT NULL,
+    substitute BOOLEAN NOT NULL,
+    kind_of_meter VARCHAR(20) NOT NULL,
+    customer_id CHAR(36),
+
+    CONSTRAINT fk_reading_customer FOREIGN KEY (customer_id)
+        REFERENCES customer(id)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
+);

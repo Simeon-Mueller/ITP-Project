@@ -3,41 +3,19 @@ package vorlage.databaseConnection;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.Properties;
 
 public interface IDatabaseConnection {
-	
-	/**
-	 * Stellt eine Datenbankverbindung mit den hinterlegten Eintragungen in der Properties-Datei her
-	 */
-	public static void openConnection(String filename){
 
+	IDatabaseConnection openConnection(Properties properties) throws Exception;
 
-	}
-	
-	/**
-	 * Erstellt alle notwendigen Tabellen in der Datenbank
-	 */
-	void createAllTables();
-	
-	/**
-	 * Loescht alle Tabellen in der Datenbank
-	 */
-	void removeAllTables();
-	
-	/**
-	 * Fuehrt ein truncate bei allen Tabellen in der Datenbank durch
-	 */
-	void truncateAllTables();
-	
-	/**
-	 * Schliesst die Verbindung zu Datenbank
-	 */
-	void closeConnection();
-	
-	/**
-	 * Gibt das SQL-Connection Objekt der Datenbankverbindung zurueck
-	 * @return
-	 */
-	Connection getConnection();
+	void createAllTables() throws Exception;
+
+	void truncateAllTables() throws Exception;
+
+	void removeAllTables() throws Exception;
+
+	void closeConnection() throws Exception;
+
 
 }
