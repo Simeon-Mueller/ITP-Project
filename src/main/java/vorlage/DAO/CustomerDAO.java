@@ -1,78 +1,77 @@
 package vorlage.DAO;
 
-import vorlage.databaseConnection.IDatabaseConnection;
+import vorlage.model.Customer;
 
 import java.sql.*;
-import java.util.Properties;
+import java.time.LocalDate;
+import java.util.UUID;
 
-public class CustomerDAO implements IDatabaseConnection {    private Connection connection;
+public class CustomerDAO {
 
-    @Override
-    public IDatabaseConnection openConnection(Properties props) throws SQLException {
-        connection = DriverManager.getConnection(
-                props.getProperty("db.url"),
-                props.getProperty("db.user"),
-                props.getProperty("db.pw")
-        );
-        return this;
+    private final Connection connection;
+
+    public CustomerDAO(Connection connection) {
+        this.connection = connection;
     }
 
-    @Override
-    public void createAllTables() throws SQLException {
-        String customerTable = """
-            CREATE TABLE IF NOT EXISTS customer (
-              id INT AUTO_INCREMENT PRIMARY KEY,
-              firstName VARCHAR(50),
-              lastName VARCHAR(50),
-              gender VARCHAR(5),
-              birthDate DATE
-            );
-            """;
+    public void insert(Customer customer) throws SQLException {
+        if (customer.getId() == null) {
+            customer.setId(UUID.randomUUID());
+        }
 
-        String readingTable = """
-            CREATE TABLE IF NOT EXISTS reading (
-              id INT AUTO_INCREMENT PRIMARY KEY,
-              comment TEXT,
-              dateOfReading DATE,
-              meterCount DOUBLE,
-              meterId VARCHAR(50),
-              substitute BOOLEAN,
-              kindOfMeter VARCHAR(20),
-              customer_id INT,
-              FOREIGN KEY (customer_id) REFERENCES customer(id)
-                ON DELETE SET NULL
-            );
-            """;
+        String sql = """
+            INSERT INTO customer (id, first_name, last_name, birth_date, gender)
+            VALUES (?, ?, ?, ?, ?)
+        """;
 
-        try (Statement st = connection.createStatement()) {
-            st.execute(customerTable);
-            st.execute(readingTable);
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, customer.getId().toString());
+            ps.setString(2, customer.getFirstName());
+            ps.setString(3, customer.getLastName());
+            ps.setDate(4, customer.getBirthDate() == null
+                    ? null
+                    : Date.valueOf(customer.getBirthDate()));
+            ps.setString(5, customer.getGender().name());
+            ps.executeUpdate();
         }
     }
 
-    @Override
-    public void truncateAllTables() throws SQLException {
-        try (Statement st = connection.createStatement()) {
-            st.execute("DELETE FROM reading");
-            st.execute("DELETE FROM customer");
+    public boolean exists(UUID id) throws SQLException {
+        String sql = "SELECT 1 FROM customer WHERE id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, id.toString());
+            return ps.executeQuery().next();
         }
     }
 
-    @Override
-    public void removeAllTables() throws SQLException {
-        try (Statement st = connection.createStatement()) {
-            st.execute("DROP TABLE IF EXISTS reading");
-            st.execute("DROP TABLE IF EXISTS customer");
+    public Customer findById(UUID id) throws SQLException {
+        String sql = "SELECT * FROM customer WHERE id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, id.toString());
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                return map(rs);
+            }
+        }
+        return null;
+    }
+
+    public void delete(UUID id) throws SQLException {
+        String sql = "DELETE FROM customer WHERE id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, id.toString());
+            ps.executeUpdate();
         }
     }
 
-    @Override
-    public void closeConnection() throws SQLException {
-        if (connection != null) connection.close();
+    private Customer map(ResultSet rs) throws SQLException {
+        Customer c = new Customer();
+        c.setId(UUID.fromString(rs.getString("id")));
+        c.setFirstName(rs.getString("first_name"));
+        c.setLastName(rs.getString("last_name"));
+        Date bd = rs.getDate("birth_date");
+        c.setBirthDate(bd == null ? null : bd.toLocalDate());
+        c.setGender(Customer.Gender.valueOf(rs.getString("gender")));
+        return c;
     }
-
-    public Connection getConnection() {
-        return connection;
-    }
-
 }
