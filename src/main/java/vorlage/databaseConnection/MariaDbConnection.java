@@ -14,11 +14,11 @@ public class MariaDbConnection implements IDatabaseConnection {
     public IDatabaseConnection openConnection(Properties props) throws SQLException {
         String user = System.getProperty("user.name");
         System.out.println(user);
-
+        System.out.println(props.getProperty(user + ".db.url"));
         connection = DriverManager.getConnection(
-                props.getProperty(user + ".jdbc:mariadb://localhost:3306/"),
-                props.getProperty(user + ".root"),
-                props.getProperty(user + ".root")
+                props.getProperty(user + ".db.url"),
+                props.getProperty(user + ".db.user"),
+                props.getProperty(user + ".db.pw")
         );
         return this;
     }
