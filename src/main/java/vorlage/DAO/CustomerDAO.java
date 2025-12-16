@@ -56,6 +56,21 @@ public class CustomerDAO {
         return null;
     }
 
+    public void update(Customer customer) throws SQLException {
+        String sql = """
+        UPDATE customer SET first_name = ?, last_name = ?, birth_date = ?, gender = ?
+        WHERE id = ?
+    """;
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, customer.getFirstName());
+            ps.setString(2, customer.getLastName());
+            ps.setDate(3, customer.getBirthDate() == null ? null : Date.valueOf(customer.getBirthDate()));
+            ps.setString(4, customer.getGender().name());
+            ps.setString(5, customer.getId().toString());
+            ps.executeUpdate();
+        }
+    }
+
     public void delete(UUID id) throws SQLException {
         String sql = "DELETE FROM customer WHERE id = ?";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
@@ -63,6 +78,7 @@ public class CustomerDAO {
             ps.executeUpdate();
         }
     }
+
 
     private Customer map(ResultSet rs) throws SQLException {
         Customer c = new Customer();

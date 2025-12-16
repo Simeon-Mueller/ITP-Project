@@ -52,4 +52,29 @@ public class ReadingDAO {
             ps.executeUpdate();
         }
     }
+    public void update(Reading reading) throws SQLException {
+        String sql = """
+        UPDATE reading SET comment = ?, date_of_reading = ?, meter_count = ?, meter_id = ?, substitute = ?, kind_of_meter = ?, customer_id = ?
+        WHERE id = ?
+    """;
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, reading.getComment());
+            ps.setDate(2, Date.valueOf(reading.getDateOfReading()));
+            ps.setDouble(3, reading.getMeterCount());
+            ps.setString(4, reading.getMeterId());
+            ps.setBoolean(5, reading.getSubstitute());
+            ps.setString(6, reading.getKindOfMeter().name());
+            ps.setString(7, reading.getCustomer().getId().toString());
+            ps.setString(8, reading.getId().toString());
+            ps.executeUpdate();
+        }
+    }
+
+    public void delete(UUID id) throws SQLException {
+        String sql = "DELETE FROM reading WHERE id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, id.toString());
+            ps.executeUpdate();
+        }
+    }
 }
