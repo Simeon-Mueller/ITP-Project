@@ -11,16 +11,12 @@ public class MariaDbConnection implements IDatabaseConnection {
     private Connection connection;
 
     @Override
-    public IDatabaseConnection openConnection(Properties props) throws SQLException {
-        String user = System.getProperty("user.name");
-        System.out.println(user);
-        System.out.println(props.getProperty(user + ".db.url"));
+    public void openConnection(Properties props) throws SQLException {
         connection = DriverManager.getConnection(
-                props.getProperty(user + ".db.url"),
-                props.getProperty(user + ".db.user"),
-                props.getProperty(user + ".db.pw")
+                props.getProperty("db.url"),
+                props.getProperty("db.user"),
+                props.getProperty("db.pw")
         );
-        return this;
     }
 
     @Override

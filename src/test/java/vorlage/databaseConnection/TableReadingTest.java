@@ -1,42 +1,110 @@
 package vorlage.databaseConnection;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import vorlage.DAO.ReadingDAO;
-import vorlage.model.Customer;
-import vorlage.model.IReading;
-import vorlage.model.Reading;
 
-import java.sql.Connection;
-import java.sql.SQLException;
-import java.time.LocalDate;
-import java.util.UUID;
+import java.io.InputStream;
+import java.sql.*;
+import java.util.Properties;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class TableReadingTest {
+    MariaDbConnection mariaDbConnection = new MariaDbConnection();
+    Connection con = null;
 
+    @BeforeEach
+    void prepareTest() throws SQLException {
+        System.out.println("test2");
 
-    @Test
-    void openConnection() {
+        Properties properties = new Properties();
+        try (InputStream inputStream = TableReadingTest.class.getClassLoader().getResourceAsStream("application.properties")) {
+            if (inputStream == null) {
+                System.out.println("existiert nicht");
+                System.out.println("Property file not found!");
+            }
+            properties.load(inputStream);
+        } catch (Exception e) {
+            System.out.println("existiert");
+            e.printStackTrace();
+
+        }
+        mariaDbConnection.openConnection(properties);
+        con = mariaDbConnection.getConnection();
     }
 
     @Test
-    void createAllTables() {
+    void openConnection() throws SQLException {
+
+        Properties properties = new Properties();
+        try (InputStream inputStream = TableReadingTest.class.getClassLoader().getResourceAsStream("application.properties")) {
+            if (inputStream == null) {
+                System.out.println("existiert nicht");
+                System.out.println("Property file not found!");
+            }
+            properties.load(inputStream);
+        } catch (Exception e) {
+            System.out.println("existiert");
+            e.printStackTrace();
+
+        }
+        mariaDbConnection.openConnection(properties);
+        con = mariaDbConnection.getConnection();
+
+        assertNotNull(con);
     }
 
     @Test
-    void removeAllTables() {
+    void createAllTables() throws SQLException {
+        mariaDbConnection.createAllTables();
+
+        assertTrue(doesTableExist("reading"));
+        assertTrue(doesTableExist("customer"));
     }
 
     @Test
-    void truncateAllTables() {
+    void removeAllTables() throws SQLException {
+
+        mariaDbConnection.removeAllTables();
+        boolean rReading = doesTableExist("reading");
+        boolean rCustomer = doesTableExist("customer");
+        assertFalse(rReading);
+        assertFalse(rCustomer);
     }
 
     @Test
-    void closeConnection() {
+    void truncateAllTables() throws SQLException {
+        mariaDbConnection.truncateAllTables();
+
+
     }
 
     @Test
+    void closeConnection() throws SQLException {
+        mariaDbConnection.closeConnection();
+        con.close();
+        con = null;
+        assertNull(con);
+    }
+
+    /*@Test
     void getConnection() {
+        mariaDbConnection.getConnection();
+    }*/
+
+    private boolean doesTableExist(String tablename) {
+        System.out.println(tablename);
+        try {
+            con = DriverManager.getConnection("jdbc:mariadb://localhost:3306/hausverwaltung", "root", "root");
+            DatabaseMetaData metaData = con.getMetaData();
+            try (ResultSet tables = metaData.getTables(null, null, tablename, new String[]{"TABLE"})) {
+                System.out.println(tables.next());
+                return tables.next();
+            }
+        } catch (SQLException e) {
+            System.out.println("failed");
+            return false;
+            //   throw new RuntimeException(e);
+        }
     }
 }

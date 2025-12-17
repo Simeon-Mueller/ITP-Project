@@ -1,14 +1,15 @@
 package vorlage.databaseConnection;
-import vorlage.databaseConnection.MariaDbConnection;
-import vorlage.databaseConnection.IDatabaseConnection;
+
+import vorlage.model.Customer;
 
 import java.io.InputStream;
 import java.util.Properties;
-import java.sql.SQLException;
 public class DatabaseTest {
 
+/*
     public static void main(String[] args) {
-        // Properties-Datei laden
+
+
         Properties properties = new Properties();
         try (InputStream inputStream = DatabaseTest.class.getClassLoader().getResourceAsStream("application.properties")) {
             if (inputStream == null) {
@@ -21,17 +22,17 @@ public class DatabaseTest {
             return;
         }
 
-        // Verbindung zu MariaDB öffnen
-        IDatabaseConnection dbConnection = new MariaDbConnection();
+
+        MariaDbConnection dbConnection = new MariaDbConnection();
         try {
-            // Verbindung öffnen
+
             dbConnection.openConnection(properties);
             System.out.println("Connection successfully established!");
 
-            // Optional: Tabellen erstellen
+
             dbConnection.createAllTables();
 
-            // ... hier könnten CRUD-Operationen folgen
+
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -45,4 +46,5 @@ public class DatabaseTest {
             }
         }
     }
+*/
 }

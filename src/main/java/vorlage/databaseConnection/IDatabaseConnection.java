@@ -7,7 +7,7 @@ import java.util.Properties;
 
 public interface IDatabaseConnection {
 
-	IDatabaseConnection openConnection(Properties properties) throws Exception;
+	void openConnection(Properties properties) throws Exception;
 
 	void createAllTables() throws Exception;
 
@@ -16,6 +16,7 @@ public interface IDatabaseConnection {
 	void removeAllTables() throws Exception;
 
 	void closeConnection() throws Exception;
+	Connection getConnection() throws Exception;
 
 
 }

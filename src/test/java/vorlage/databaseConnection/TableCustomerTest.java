@@ -1,30 +1,32 @@
 package vorlage.databaseConnection;
 
 import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.*;
 
 class TableCustomerTest {
 
-    @org.junit.jupiter.api.Test
+    @Test
     void openConnection() {
+
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     void createAllTables() {
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     void removeAllTables() {
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     void truncateAllTables() {
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     void closeConnection() {
     }
 
-    @org.junit.jupiter.api.Test
+    @Test
     void getConnection() {
     }
 }
