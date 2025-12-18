@@ -6,21 +6,21 @@ import org.junit.jupiter.api.Test;
 import java.io.InputStream;
 import java.sql.*;
 import java.util.Properties;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class TableReadingTest {
+class TablesTest {
     MariaDbConnection mariaDbConnection = new MariaDbConnection();
     Connection con = null;
 
     @BeforeEach
     void prepareTest() throws SQLException {
         System.out.println("test2");
-
+        System.out.println(UUID.randomUUID());
         Properties properties = new Properties();
-        try (InputStream inputStream = TableReadingTest.class.getClassLoader().getResourceAsStream("application.properties")) {
+        try (InputStream inputStream = TablesTest.class.getClassLoader().getResourceAsStream("application.properties")) {
             if (inputStream == null) {
-                System.out.println("existiert nicht");
                 System.out.println("Property file not found!");
             }
             properties.load(inputStream);
@@ -37,7 +37,7 @@ class TableReadingTest {
     void openConnection() throws SQLException {
 
         Properties properties = new Properties();
-        try (InputStream inputStream = TableReadingTest.class.getClassLoader().getResourceAsStream("application.properties")) {
+        try (InputStream inputStream = TablesTest.class.getClassLoader().getResourceAsStream("application.properties")) {
             if (inputStream == null) {
                 System.out.println("existiert nicht");
                 System.out.println("Property file not found!");
@@ -63,6 +63,13 @@ class TableReadingTest {
     }
 
     @Test
+    void truncateAllTables() throws SQLException {
+        mariaDbConnection.truncateAllTables();
+        boolean rReading = doesTableExist("reading");
+        boolean rCustomer = doesTableExist("customer");
+        assertFalse(rCustomer);
+    }
+    @Test
     void removeAllTables() throws SQLException {
 
         mariaDbConnection.removeAllTables();
@@ -72,12 +79,7 @@ class TableReadingTest {
         assertFalse(rCustomer);
     }
 
-    @Test
-    void truncateAllTables() throws SQLException {
-        mariaDbConnection.truncateAllTables();
 
-
-    }
 
     @Test
     void closeConnection() throws SQLException {
@@ -98,7 +100,6 @@ class TableReadingTest {
             con = DriverManager.getConnection("jdbc:mariadb://localhost:3306/hausverwaltung", "root", "root");
             DatabaseMetaData metaData = con.getMetaData();
             try (ResultSet tables = metaData.getTables(null, null, tablename, new String[]{"TABLE"})) {
-                System.out.println(tables.next());
                 return tables.next();
             }
         } catch (SQLException e) {

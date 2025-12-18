@@ -23,7 +23,7 @@ public class MariaDbConnection implements IDatabaseConnection {
     public void createAllTables() throws SQLException {
         String customerTable = """
             CREATE TABLE IF NOT EXISTS customer (
-                id CHAR(36) PRIMARY KEY,
+                id VARCHAR(36) PRIMARY KEY,
                 first_name VARCHAR(100) NOT NULL,
                 last_name VARCHAR(100) NOT NULL,
                 birth_date DATE,
@@ -33,7 +33,7 @@ public class MariaDbConnection implements IDatabaseConnection {
 
         String readingTable = """
             CREATE TABLE IF NOT EXISTS reading (
-                id CHAR(36) PRIMARY KEY,
+                id VARCHAR(36) PRIMARY KEY,
                 comment VARCHAR(255),
                 date_of_reading DATE NOT NULL,
                 meter_count DOUBLE NOT NULL,
