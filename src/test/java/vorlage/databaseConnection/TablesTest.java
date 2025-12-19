@@ -17,7 +17,6 @@ class TablesTest {
     @BeforeEach
     void prepareTest() throws SQLException {
         System.out.println("test2");
-        System.out.println(UUID.randomUUID());
         Properties properties = new Properties();
         try (InputStream inputStream = TablesTest.class.getClassLoader().getResourceAsStream("application.properties")) {
             if (inputStream == null) {
@@ -67,7 +66,9 @@ class TablesTest {
         mariaDbConnection.truncateAllTables();
         boolean rReading = doesTableExist("reading");
         boolean rCustomer = doesTableExist("customer");
+        assertFalse(rReading);
         assertFalse(rCustomer);
+
     }
     @Test
     void removeAllTables() throws SQLException {
@@ -108,4 +109,13 @@ class TablesTest {
             //   throw new RuntimeException(e);
         }
     }
+
+    private int countRows(String table) throws SQLException {
+        try (Statement stmt = con.createStatement();
+             ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM " + table)) {
+            rs.next();
+            return rs.getInt(1);
+        }
+    }
+
 }

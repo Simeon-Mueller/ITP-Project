@@ -12,6 +12,9 @@ public class MariaDbConnection implements IDatabaseConnection {
 
     @Override
     public void openConnection(Properties props) throws SQLException {
+        if (connection != null && !connection.isClosed()) {
+            return;
+        }
         connection = DriverManager.getConnection(
                 props.getProperty("db.url"),
                 props.getProperty("db.user"),
