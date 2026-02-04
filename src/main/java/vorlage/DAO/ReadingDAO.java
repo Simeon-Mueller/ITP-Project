@@ -19,7 +19,6 @@ public class ReadingDAO {
 
     public void insert(Reading reading) throws SQLException {
 
-
         if (reading.getCustomer() == null) {
             throw new IllegalArgumentException("Reading ohne Customer ist nicht erlaubt");
         }
