@@ -5,9 +5,6 @@ import com.fasterxml.jackson.annotation.JsonTypeName;
 import io.javalin.Javalin;
 import io.restassured.response.Response;
 
-import static io.restassured.RestAssured.get;
-import static io.restassured.RestAssured.given;
-
 import com.fasterxml.jackson.annotation.JsonProperty;
 import vorlage.DAO.CustomerDAO;
 import vorlage.DAO.ReadingDAO;
@@ -24,6 +21,8 @@ import java.time.LocalDate;
 import java.util.Map;
 import java.util.Properties;
 import java.util.UUID;
+
+import static io.restassured.RestAssured.*;
 
 public class Server {
 
@@ -49,7 +48,7 @@ public class Server {
             Customer c = customerDAO.findById(test.getId());
             ctx.json(c);
         });
-//sendet customers
+//sends customers
         app.post("/customers", ctx -> {
             Customer customer;
 
@@ -67,7 +66,7 @@ public class Server {
 
 
         });
-//sendet readings
+//sends readings
         app.post("/readings", ctx -> {
             Reading reading;
             try {
@@ -95,11 +94,15 @@ public class Server {
             readingDAO.insert(reading);
             ctx.status(201).json(reading);
         });
-//updated customers
+//updates customers
         app.put("/customers", ctx -> {
 
             try {
                 Customer customer = ctx.bodyAsClass(Customer.class);
+                if (customer.getId() == null) {
+                    ctx.status(400).result("id is null");
+                    return;
+                }
 
 
                 if (customerDAO.exists(customer.getId()) == false) {
@@ -120,7 +123,7 @@ public class Server {
 
 
         });
-        //updated readings
+        //updates readings
         app.put("/readings", ctx -> {
             try {
                 Reading reading = ctx.bodyAsClass(Reading.class);
@@ -143,10 +146,36 @@ public class Server {
 
 
         });
+        //lists all customers
         app.get("/customers", ctx -> {
             ctx.status(200)
                     .contentType("application/json")
                     .json(customerDAO.findAll());
+        });
+        //lists all customers by UUID
+        app.get("/customers/{uuid}", ctx -> {
+            String uuidStr = ctx.pathParam("uuid");
+            UUID uuid;
+
+            try {
+                uuid = UUID.fromString(uuidStr); // UUID validieren
+            } catch (IllegalArgumentException e) {
+                ctx.status(400).result("Invalid UUID format"); // ungültige UUID
+                return;
+            }
+
+            try {
+                Customer customer = customerDAO.findById(uuid);
+                if (customer != null) {
+                    ctx.status(200)
+                            .contentType("application/json")
+                            .json(customer); // Kunde gefunden
+                } else {
+                    ctx.status(404).result("Customer not found"); // Kunde nicht gefunden
+                }
+            } catch (SQLException e) {
+                ctx.status(500).result("Database error: " + e.getMessage());
+            }
         });
     }
 
