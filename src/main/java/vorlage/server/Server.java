@@ -124,7 +124,7 @@ public class Server {
 
         });
         //updates readings
-        app.put("/readings", ctx -> {
+        app.put("/readigns", ctx -> {
             try {
                 Reading reading = ctx.bodyAsClass(Reading.class);
                 //nicht in der aufgabenstellung, von mir als sinvoll erachtet
