@@ -10,7 +10,7 @@ public interface IReading extends IId {
 
    String getComment();
 
-   ICustomer getCustomer();
+   Customer getCustomer();
 
    LocalDate getDateOfReading();
 
@@ -26,7 +26,7 @@ public interface IReading extends IId {
 
    void setComment(String comment);
 
-   void setCustomer(ICustomer customer);
+   void setCustomer(Customer customer);
 
    void setDateOfReading(LocalDate dateOfReading);
 

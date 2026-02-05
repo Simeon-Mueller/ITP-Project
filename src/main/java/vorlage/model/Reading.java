@@ -6,7 +6,7 @@ import java.util.UUID;
 public class Reading implements IReading {
 
     private UUID id;
-    private ICustomer customer;
+    private Customer customer;
     private LocalDate dateOfReading;
     private KindOfMeter kindOfMeter;
     private Double meterCount;
@@ -21,10 +21,10 @@ public class Reading implements IReading {
     public void setId(UUID id) { this.id = id; }
 
     @Override
-    public ICustomer getCustomer() { return customer; }
+    public Customer getCustomer() { return customer; }
 
     @Override
-    public void setCustomer(ICustomer customer) { this.customer = customer; }
+    public void setCustomer(Customer customer) { this.customer = customer; }
 
     @Override
     public LocalDate getDateOfReading() { return dateOfReading; }

@@ -2,17 +2,39 @@ package vorlage.databaseConnection;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import vorlage.DAO.CustomerDAO;
 import vorlage.databaseConnection.IDatabaseConnection;
 import vorlage.databaseConnection.MariaDbConnection;
 
 import java.io.InputStream;
 import java.sql.*;
 import java.util.Properties;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public abstract class Playground implements IDatabaseConnection {
+    public static void main(String[] args) throws SQLException {MariaDbConnection mariaDbConnection = new MariaDbConnection();
+        Properties properties = new Properties();
+        try (InputStream inputStream = TablesTest.class.getClassLoader().getResourceAsStream("application.properties")) {
+            if (inputStream == null) {
+                System.out.println("Property file not found!");
+            }
+            properties.load(inputStream);
+        } catch (Exception e) {
+            System.out.println("existiert");
+            e.printStackTrace();
+
+        }
+        mariaDbConnection.openConnection(properties);
+
+        Connection con = mariaDbConnection.getConnection();
+
+        CustomerDAO customerDAO = new CustomerDAO(con);
+        //customerDAO.findAll();
+        System.out.println(customerDAO.findAll());
+    }
 /*
 
     MariaDbConnection mariaDbConnection = new MariaDbConnection();

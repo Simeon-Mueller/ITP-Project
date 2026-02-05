@@ -69,7 +69,13 @@ public class ReadingDAO {
             ps.executeUpdate();
         }
     }
-
+    public boolean exists(UUID id) throws SQLException {
+        String sql = "SELECT 1 FROM reading WHERE id = ?";
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, id.toString());
+            return ps.executeQuery().next();
+        }
+    }
     public void delete(UUID id) throws SQLException {
         String sql = "DELETE FROM reading WHERE id = ?";
         try (PreparedStatement ps = connection.prepareStatement(sql)) {

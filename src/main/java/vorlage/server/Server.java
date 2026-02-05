@@ -21,6 +21,7 @@ import java.io.InputStream;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.Properties;
 import java.util.UUID;
 
@@ -48,34 +49,104 @@ public class Server {
             Customer c = customerDAO.findById(test.getId());
             ctx.json(c);
         });
-
+//sendet customers
         app.post("/customers", ctx -> {
-            Customer customer = ctx.bodyAsClass(Customer.class);
+            Customer customer;
 
-            if (customer == null) {
-                ctx.status(400);
-                return;
+            try {
+                customer = ctx.bodyAsClass(Customer.class);
+                if (customer.getId() == null) {
+                    customer.setId(UUID.randomUUID());
+                }
+
+                customerDAO.insert(customer);
+                ctx.status(201).json(customer);
+            } catch (Exception e) {
+                ctx.status(400).result("Customer does not exist");
             }
 
-            if (customer.getId() == null)
-                customer.setId(UUID.randomUUID());
 
-            customerDAO.insert(customer);
-            ctx.status(201).json(customer);
         });
+//sendet readings
         app.post("/readings", ctx -> {
-            Reading reading = ctx.bodyAsClass(Reading.class);
+            Reading reading;
+            try {
+                reading = ctx.bodyAsClass(Reading.class);
 
+            } catch (Exception e) {
+                ctx.status(400).result("Problem with reading/ invalid body" + e.getMessage());
+                return;
+            }
             if (reading == null) {
-                ctx.status(400);
+                ctx.status(400).result("Reading could not be created");
                 return;
             }
 
-            if (reading.getId() == null)
+            if (reading.getId() == null) {
                 reading.setId(UUID.randomUUID());
+            }
+            if (reading.getCustomer() == null) {
+                ctx.status(400).result("Reading does not exist");
+            }
+            if (reading.getCustomer().getId() == null) {
+                reading.getCustomer().setId(UUID.randomUUID());
+            }
 
             readingDAO.insert(reading);
             ctx.status(201).json(reading);
+        });
+//updated customers
+        app.put("/customers", ctx -> {
+
+            try {
+                Customer customer = ctx.bodyAsClass(Customer.class);
+
+
+                if (customerDAO.exists(customer.getId()) == false) {
+                    ctx.status(404)
+                            .contentType("text/plain")
+                            .result("Customer not found");
+                    return;
+                }
+                customerDAO.update(customer);
+                ctx.status(200)
+                        .contentType("text/plain")
+                        .result("Customer updated successfully");
+            } catch (Exception e) {
+                ctx.status(400)
+                        .contentType("text/plain")
+                        .result("Bad request");
+            }
+
+
+        });
+        //updated readings
+        app.put("/readings", ctx -> {
+            try {
+                Reading reading = ctx.bodyAsClass(Reading.class);
+                //nicht in der aufgabenstellung, von mir als sinvoll erachtet
+                if (readingDAO.exists(reading.getId()) == false) {
+                    ctx.status(404)
+                            .contentType("text/plain")
+                            .result("Reading not found");
+                    return;
+                }
+                readingDAO.update(reading);
+                ctx.status(200)
+                        .contentType("text/plain")
+                        .result("Reading updated successfully");
+            } catch (Exception e) {
+                ctx.status(400)
+                        .contentType("text/plain")
+                        .result("Bad request");
+            }
+
+
+        });
+        app.get("/customers", ctx -> {
+            ctx.status(200)
+                    .contentType("application/json")
+                    .json(customerDAO.findAll());
         });
     }
 

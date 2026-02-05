@@ -11,6 +11,7 @@ import java.io.InputStream;
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.Properties;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -23,7 +24,6 @@ class TablesTest {
 
     @BeforeEach
     void prepareTest() throws SQLException {
-        System.out.println("test2");
         Properties properties = new Properties();
         try (InputStream inputStream = TablesTest.class.getClassLoader().getResourceAsStream("application.properties")) {
             if (inputStream == null) {
@@ -83,6 +83,8 @@ class TablesTest {
         assertNotNull(c.getId());
         assertTrue(customerDAO.exists(c.getId()));
     }
+
+
 
     @Test
     void findById_returns_customer() throws SQLException {
@@ -155,6 +157,26 @@ class TablesTest {
         readingDAO.insert(r);
 
         assertNotNull(r.getId());
+    }
+    @Test
+    void reading_insert_and_exists() throws SQLException {
+        Customer c = createCustomer();
+
+
+        Reading r = new Reading();
+        r.setCustomer(c);
+        r.setDateOfReading(LocalDate.now());
+        r.setMeterCount(123.45);
+        r.setMeterId("M-001");
+        r.setSubstitute(false);
+        r.setKindOfMeter(Reading.KindOfMeter.STROM);
+        r.setComment("Testwert");
+
+
+        readingDAO.insert(r);
+
+        assertNotNull(r.getId());
+        assertTrue(readingDAO.exists(r.getId()));
     }
     @Test
     void update_changes_reading() throws SQLException {
@@ -244,6 +266,7 @@ class TablesTest {
             return rs.getInt(1);
         }
     }
+
     private Customer createCustomer() throws SQLException {
         Customer c = new Customer();
         c.setFirstName("Test");

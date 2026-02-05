@@ -1,9 +1,12 @@
 package vorlage.DAO;
 
 import vorlage.model.Customer;
+import vorlage.model.ICustomer;
 
 import java.sql.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class CustomerDAO {
@@ -20,9 +23,9 @@ public class CustomerDAO {
         }
 
         String sql = """
-            INSERT INTO customer (id, first_name, last_name, birth_date, gender)
-            VALUES (?, ?, ?, ?, ?)
-        """;
+                    INSERT INTO customer (id, first_name, last_name, birth_date, gender)
+                    VALUES (?, ?, ?, ?, ?)
+                """;
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, customer.getId().toString());
@@ -58,9 +61,9 @@ public class CustomerDAO {
 
     public void update(Customer customer) throws SQLException {
         String sql = """
-        UPDATE customer SET first_name = ?, last_name = ?, birth_date = ?, gender = ?
-        WHERE id = ?
-    """;
+                    UPDATE customer SET first_name = ?, last_name = ?, birth_date = ?, gender = ?
+                    WHERE id = ?
+                """;
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, customer.getFirstName());
             ps.setString(2, customer.getLastName());
@@ -79,6 +82,39 @@ public class CustomerDAO {
         }
     }
 
+    public List<Customer> findAll() {
+        List<Customer> customers = new ArrayList<>();
+
+        String sql = """
+                SELECT id, first_name, last_name, birth_date, gender
+                FROM hausverwaltung.customer
+                """;
+
+        try (
+                PreparedStatement ps = connection.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                Customer customer = new Customer();
+
+                customer.setId(UUID.fromString(rs.getString("id")));
+                customer.setFirstName(rs.getString("first_name"));
+                customer.setLastName(rs.getString("last_name"));
+                Date birthDate = rs.getDate("birth_date");
+                if (birthDate != null) {
+                    customer.setBirthDate(birthDate.toLocalDate());
+                }
+                customer.setGender(ICustomer.Gender.valueOf(rs.getString("gender")));
+
+                customers.add(customer);
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Error fetching customers", e);
+        }
+
+        return customers;
+    }
 
     private Customer map(ResultSet rs) throws SQLException {
         Customer c = new Customer();
