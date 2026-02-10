@@ -8,8 +8,10 @@ import java.util.Properties;
 
 public class MariaDbConnection implements IDatabaseConnection {
 
+    // Connection Attribute
     private Connection connection;
 
+    // Method to open Connection
     @Override
     public void openConnection(Properties props) throws SQLException {
         if (connection != null && !connection.isClosed()) {
@@ -22,6 +24,7 @@ public class MariaDbConnection implements IDatabaseConnection {
         );
     }
 
+    // Method to create all tables inside the Database
     @Override
     public void createAllTables() throws SQLException {
         String customerTable = """
@@ -58,6 +61,7 @@ public class MariaDbConnection implements IDatabaseConnection {
         }
     }
 
+    // Method to truncate all tables inside the Database
     @Override
     public void truncateAllTables() throws SQLException {
         try (Statement st = connection.createStatement()) {
@@ -66,6 +70,7 @@ public class MariaDbConnection implements IDatabaseConnection {
         }
     }
 
+    // Method to remove all tables inside the Database
     @Override
     public void removeAllTables() throws SQLException {
         try (Statement st = connection.createStatement()) {
@@ -74,6 +79,7 @@ public class MariaDbConnection implements IDatabaseConnection {
         }
     }
 
+    // Method to close Connection
     @Override
     public void closeConnection() throws SQLException {
         if (connection != null) {
@@ -81,6 +87,7 @@ public class MariaDbConnection implements IDatabaseConnection {
         }
     }
 
+    // Getter for connection
     public Connection getConnection() {
         return connection;
     }

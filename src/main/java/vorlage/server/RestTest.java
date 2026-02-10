@@ -9,6 +9,6 @@ public class RestTest {
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
-        Server.getHelloWorld().prettyPrint();
+       // Server.getHelloWorld().prettyPrint();
     }
 }

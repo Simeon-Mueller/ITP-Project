@@ -6,7 +6,7 @@ import java.io.InputStream;
 import java.util.Properties;
 public class DatabaseTest {
 
-/*
+
     public static void main(String[] args) {
 
 
@@ -32,13 +32,10 @@ public class DatabaseTest {
 
             dbConnection.createAllTables();
 
-
-
         } catch (Exception e) {
             e.printStackTrace();
         } finally {
             try {
-                // Verbindung schließen
                 dbConnection.closeConnection();
                 System.out.println("Connection closed.");
             } catch (Exception e) {
@@ -46,5 +43,5 @@ public class DatabaseTest {
             }
         }
     }
-*/
+
 }
